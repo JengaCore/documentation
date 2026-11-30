@@ -1,7 +1,6 @@
 ---
-i18n_source_sha: a9b25f765251a8d98191e86463f703fc84c3918e
+i18n_source_sha: 7ac12c5967dafa445038b4955eeaed5cda92cdb5
 ---
-
 # Foire Aux Questions
 
 Ce document contient certaines des questions techniques fréquemment posées par la communauté.
@@ -16,7 +15,7 @@ Pour les environnements locaux et de test, nous recommandons d'utiliser plutôt 
 
 Accédez au dépôt https://github.com/mojaloop/mock-pathfinder pour télécharger et installer mock-pathfinder. Exécutez la commande `npm install` dans le dossier mock-pathfinder pour installer les dépendances, puis mettez à jour `Database_URI` dans `mock-pathfinder/src/lib/config.js`.
 
-### 3. Dois-je enregistrer un DFSP via l'URL http://central-directory/commands/register ou dois-je mettre à jour la configuration dans default.json ?
+### 3. Dois-je enregistrer la valeur DFSP via l'URL http://central-directory/commands/register, ou dois-je modifier la configuration dans le fichier default.json ?
 
 Vous devez vous enregistrer en utilisant l'API fournie, en utilisant Postman ou curl. Le client utilise le code LevelOne. Il est nécessaire d'implémenter la version actuelle de Mojaloop avec les scripts Postman actuels.
 
@@ -24,16 +23,17 @@ Vous devez vous enregistrer en utilisant l'API fournie, en utilisant Postman ou 
 
 - Plus d'informations concernant la question :
 
-  Lorsque j'ai essayé d'obtenir les logs du conteneur centralledger-handler-admin-transfer, j'obtiens l'erreur suivante :
-  `Error from server (BadRequest): container "centralledger-handler-admin-transfer" in pod "pi3-centralledger-handler-admin-transfer-6787b6dc8d-x68q9" is waiting to start: PodInitializing`
-  Et le statut du pod pi3-kafka-0 reste sur CrashLoopBackOff.
-  J'utilise un VPS sous Ubuntu 16.04 avec 12 Go de RAM, 2 vCores, 2,4 GHz, 50 Go d'espace disque chez OVH pour le déploiement.
-    
+  Lorsque j'ai essayé d'obtenir les journaux du conteneur « centralledger-handler-admin-transfer », j'ai obtenu l'erreur suivante :
+  Erreur du serveur (BadRequest) : le conteneur « centralledger-handler-admin-transfer » du pod « pi3-centralledger-handler-admin-transfer-6787b6dc8d-x68q9 » est en attente de démarrage : PodInitializing
+  Et le statut du pod pi3-kafka-0 est toujours « CrashLoopBackOff ».
+  J'utilise pour le déploiement un VPS sous Ubuntu 16.04 chez OVH, avec 12 Go de RAM, 2 cœurs virtuels, une fréquence de 2,4 GHz et 50 Go d'espace disque.
+
 L'augmentation de la RAM à 24 Go et du CPU à 4 a résolu les problèmes. Il semble que ce soit un timeout de Zookeeper dû à l'épuisement des ressources disponibles, ce qui entraîne l'arrêt des services.
 
 ### 5. Pourquoi ai-je une erreur lorsque je tente de créer un nouveau DFSP via Admin ?
 
 Assurez-vous d'utiliser les scripts Postman les plus récents disponibles sur le dépôt https://github.com/mojaloop/mock-pathfinder.
+
 
 ### 6. Puis-je répartir les composants Mojaloop sur différentes machines physiques et VM ?
 
@@ -50,6 +50,7 @@ Pour le moment, l’implémentation Switch open source Mojaloop ne stocke *pas* 
 ### 9. Mojaloop gère-t-il la validation des workflows ?
 
 Pas pour le moment, mais cela pourrait arriver à l’avenir. Concernant la corrélation des requêtes associées à un transfert spécifique, vous pouvez consulter l’endpoint ‘transaction’ dans la spécification pour plus d’informations. De plus, il y a un travail en cours concernant la spécification afin de rendre cette corrélation plus simple et directe, c’est-à-dire pour faire correspondre les requêtes de quote et de transfert relevant d’une seule transaction.
+
 
 ### 10. Comment enregistrer un nouveau participant dans Mojaloop ?
 
@@ -112,7 +113,7 @@ Mojaloop est un logiciel et une spécification open source.
 
 La spécification est assez standard et dispose de bonnes normes de sécurité. Mais celles-ci doivent être mises en œuvre par les adopteurs et les déployeurs. En plus de cela, les mesures de sécurité doivent être complétées par d’autres mesures de sécurité opérationnelle et de déploiement. De plus, les prochains mois seront axés sur la sécurité dans la communauté open source.
 
-### 19. Quels sont les avantages d'utiliser mojaloop comme plateforme d’interopérabilité ?
+### 19. Quels sont les avantages liés à l'utilisation de Mojaloop en tant que plateforme d'interopérabilité ?
 
 Avantages : Actuellement, par exemple, un utilisateur Airtel mobile money peut seulement transférer vers un autre utilisateur Airtel mobile money. Avec ce système, il/elle peut transférer vers tout fournisseur de services financiers, tel qu'un autre fournisseur de mobile money ou tout autre compte bancaire ou commerçant connecté au Hub, quelle que soit leur implémentation. Ils doivent simplement être connectés au même Switch. De plus, il est conçu pour fonctionner sur des téléphones basiques afin que tout le monde puisse l’utiliser.
 
