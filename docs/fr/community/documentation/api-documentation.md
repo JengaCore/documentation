@@ -1,10 +1,10 @@
 ---
-i18n_source_sha: aaa189fa29ce5a3010a5cad1d2425f0d9c2b6651
+i18n_source_sha: 8c2f37e5f66a7e132427b09d7694649c39ff3031
 ---
-
 # Documentation des API
 
-Toutes les API devraient être documentées en RAML ou Swagger, voir [Architecture-Documentation-Guidelines](Architecture-Documentation-Guidelines.md).
+Toutes les API doivent être documentées au format RAML ou Swagger ; voir [Architecture-Documentation-Guidelines](contribute/Architecture-Documentation-Guidelines.md)
+
 
 **En-têtes de section**
 

@@ -1,7 +1,6 @@
 ---
-i18n_source_sha: a6ebd1bdca9214be3d9a81b93156c19cc548ac9e
+i18n_source_sha: a869a440c56418b1a55188b23470948a8dae9a04
 ---
-
 # FAQ techniques
 
 Ce document contient certaines des questions techniques fréquemment posées par la communauté.
@@ -16,7 +15,7 @@ Pour les environnements local et de test, nous recommandons plutôt d’utiliser
 
 Accédez au dépôt https://github.com/mojaloop/mock-pathfinder pour télécharger et installer mock-pathfinder. Exécutez la commande `npm install` dans le répertoire mock-pathfinder pour installer les dépendances, puis mettez à jour `Database_URI` dans `mock-pathfinder/src/lib/config.js`.
 
-## 3. Dois-je enregistrer le DFSP via l’URL http://central-directory/commands/register ou mettre à jour la configuration dans default.json ?
+## 3. Dois-je enregistrer la valeur DFSP via l'URL http://central-directory/commands/register ou dois-je modifier la configuration dans le fichier default.json ?
 
 Vous devez enregistrer via l’API fournie, en utilisant Postman ou curl. Le client utilise du code Level One. Il faut implémenter la version Mojaloop actuelle avec les scripts Postman à jour.
 
@@ -24,11 +23,11 @@ Vous devez enregistrer via l’API fournie, en utilisant Postman ou curl. Le cli
 
 - More background related to the question:
 
-  Quand j’ai essayé d’obtenir les logs du conteneur `centralledger-handler-admin-transfer`, j’obtiens l’erreur suivante :
-  Error from server (BadRequest): container "centralledger-handler-admin-transfer" in pod "pi3-centralledger-handler-admin-transfer-6787b6dc8d-x68q9" is waiting to start: PodInitializing
-  Et le statut du pod pi3-kafka-0 est toujours en CrashLoopBackOff.
-  J’utilise un VPS sous Ubuntu 16.04 avec 12 Go de RAM, 2 vCores, 2,4 GHz et 50 Go de disque chez OVH pour le déploiement.
-    
+  Lorsque j'ai essayé d'obtenir les journaux du conteneur « centralledger-handler-admin-transfer », j'ai obtenu l'erreur suivante :
+  Erreur du serveur (BadRequest) : le conteneur « centralledger-handler-admin-transfer » du pod « pi3-centralledger-handler-admin-transfer-6787b6dc8d-x68q9 » est en attente de démarrage : PodInitializing
+  Et le statut du pod pi3-kafka-0 est toujours « CrashLoopBackOff ».
+  J'utilise pour le déploiement un VPS sous Ubuntu 16.04 chez OVH, avec 12 Go de RAM, 2 cœurs virtuels, une fréquence de 2,4 GHz et 50 Go d'espace disque.
+
 Le fait d’augmenter la RAM à 24 Go et le CPU à 4 a résolu le problème. Il semble s’agir d’un timeout sur Zookeeper dû à un manque de ressources disponibles, entraînant l’arrêt des services.
 
 ## 5. Pourquoi ai-je une erreur quand j’essaie de créer un nouveau DFSP via l’Admin ?
@@ -59,11 +58,11 @@ Il n’existe pas de `POST` sur la ressource `/parties`, comme indiqué dans la 
 
 ” _The HTTP request `POST /participants/<Type>/<ID>` (or `POST /participants/<Type>/<ID>/<SubId>`) is used to create information on the server regarding the provided identity, defined by `<Type>`, `<ID>`, and optionally `<SubId>` (for example, POST_
   _/participants/MSISDN/123456789 or POST /participants/BUSINESS/shoecompany/employee1). See Section 5.1.6.11 for more information regarding addressing of a Party._ ”.
-  
+
 ## 11. Le participant représente-t-il un compte d’un client dans une banque ?
 
 Pour plus d'informations, veuillez consulter ce document (Section 3.2) : https://github.com/mojaloop/mojaloop-specification/blob/develop/Generic%20Transaction%20Patterns.pdf.
-  
+
 ” _Dans l’API, un Participant est équivalent à un PSP (Prestataire de Services de Paiement/FSP) qui participe à un schéma d’interopérabilité. L’objectif principal de la ressource logique Participants de l’API est de permettre aux PSP de savoir dans quel autre PSP se trouve la contrepartie d’une transaction financière interopérable. Il existe également des services définis pour que les PSP fournissent des informations à un système commun._ ”
 
 En résumé, un participant est tout PSP impliqué dans le schéma (généralement pas un client). Pour la recherche de compte, un service d’annuaire tel que *Pathfinder* peut être utilisé, qui permet de rechercher un utilisateur et d’établir la correspondance. Si un tel service d’annuaire n’est pas fourni, la spécification propose une alternative où le Switch héberge un service de lookup de comptes (ALS) auquel les participants doivent enregistrer les parties. J’ai déjà évoqué ce point. Mais il faut noter que le Switch ne conserve pas les détails, uniquement la correspondance entre un identifiant et un FSP, et les requêtes de résolution de la partie sont redirigées vers ce FSP.
@@ -115,7 +114,7 @@ Mojaloop est un logiciel et une spécification open source.
 
 La spécification est assez standard et dispose de bonnes pratiques de sécurité. Mais leur mise en œuvre incombe aux intégrateurs et déployeurs. En complément, des mesures de sécurité opérationnelle et de déploiement doivent être appliquées. Par ailleurs, les prochains mois se concentreront sur la sécurité au sein de la communauté open source.
 
-## 19. Quels sont les avantages d’utiliser mojaloop comme plateforme d’interopérabilité ?
+## 19. Quels sont les avantages liés à l'utilisation de Mojaloop en tant que plateforme d'interopérabilité ?
 
 Bénéfices : À ce jour, par exemple, un utilisateur Airtel mobile money ne peut transférer qu’à un autre utilisateur Airtel. Avec ce système, il/elle peut transférer à tout autre prestataire financier comme un autre opérateur mobile money, une banque ou un commerçant connecté au Hub, quelle que soit l’implémentation. Il suffit qu’ils soient connectés au même Switch. De plus, la plateforme est conçue pour être utilisable sur les téléphones basiques (feature phones), donc accessible à tous.
 

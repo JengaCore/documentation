@@ -1,7 +1,6 @@
 ---
-i18n_source_sha: f634e67dff27a9d78667da95c16db6660e65b925
+i18n_source_sha: 748ecb1f6a55087846f2a0cdb09d1ab27182fe44
 ---
-
 # Votre première action
 
 Pour vous aider à bien démarrer avec Mojaloop, choisissez l’option ci-dessous qui correspond le mieux à vos besoins :
@@ -19,10 +18,10 @@ Pour vous aider à bien démarrer avec Mojaloop, choisissez l’option ci-dessou
 
     7.2. [Comment travailler avec Mojaloop ?](./demos/working-with-mojaloop.md)
 
-    7.3. [Inclusion financière 101](./demos/financial-inclusion-101.md)
+    7.3. [Introduction à l'inclusion financière 10](./demos/financial-inclusion-101.md)
 
     7.4. [Qu’est-ce que le RTP ?](./demos/what-is-rtp.md)
 
     7.5. [Qu’est-ce qui fait un écosystème financier réussi ?](./demos/what-makes-a-successful-financial-ecosystem.md)
-    
+
     7.6. [Dans la boucle](./demos/inside-the-loop.md)
