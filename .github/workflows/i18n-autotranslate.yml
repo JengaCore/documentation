@@ -1,0 +1,190 @@
+name: i18n draft translations
+
+# Produces FIRST-DRAFT translations with DeepL after English sources change, and stamps
+# every page it writes with the source hash. It never merges: a human must read and correct
+# the draft (translationguidelines.md §10). See scripts/i18n-translate.md.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "docs/**/*.md"
+      - "docs/.vuepress/config.js"
+      - "scripts/i18n-translate.mjs"
+      - "scripts/i18n-drift-check.mjs"
+      - "i18n/**"
+  workflow_dispatch:
+    inputs:
+      locale:
+        description: Target locale
+        required: true
+        default: fr
+        type: choice
+        options: [fr, pt, es]
+      section:
+        description: Limit to docs/<section>/ (blank = every section)
+        required: false
+        default: ""
+      max_chars:
+        description: Character budget for this run
+        required: false
+        default: "100000"
+      changed_from:
+        description: Only pages whose English changed since this git ref (blank = whole audit)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: i18n-draft-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Stale-page patching reads the English blob named by the old stamp.
+          fetch-depth: 0
+          # A token other than GITHUB_TOKEN lets the draft PR trigger the normal checks.
+          token: ${{ secrets.I18N_BOT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run the translation tool tests
+        run: node --test scripts/i18n-drift-check.test.mjs scripts/i18n-translate.test.mjs
+
+      - name: Draft with DeepL
+        id: draft
+        env:
+          DEEPL_AUTH_KEY: ${{ secrets.DEEPL_AUTH_KEY }}
+          DEEPL_MONTHLY_CAP: ${{ vars.DEEPL_MONTHLY_CAP }}
+          LOCALE: ${{ inputs.locale || 'fr' }}
+          SECTION: ${{ inputs.section }}
+          MAX_CHARS: ${{ inputs.max_chars || '100000' }}
+          CHANGED_FROM: ${{ inputs.changed_from }}
+        run: |
+          set +e
+
+          ref="$CHANGED_FROM"
+          if [ -z "$ref" ] && [ "${{ github.event_name }}" = "push" ]; then
+            ref="${{ github.event.before }}"
+            case "$ref" in
+              0000000000000000000000000000000000000000) ref="HEAD~1" ;;
+            esac
+          fi
+
+          args=(--locale "$LOCALE" --max-chars "$MAX_CHARS" --ci --summary-out i18n-summary.json)
+          if [ -n "$SECTION" ]; then args+=(--section "$SECTION"); fi
+          if [ -n "$ref" ]; then args+=(--changed-from "$ref"); fi
+
+          node scripts/i18n-translate.mjs "${args[@]}"
+          code=$?
+          set -e
+
+          if [ ! -f i18n-summary.json ]; then
+            if [ "$code" -ne 0 ]; then
+              echo "::error::i18n:translate exited $code before producing a summary"
+              exit "$code"
+            fi
+            echo "written=0" >> "$GITHUB_OUTPUT"
+            echo "No drafts produced."
+            exit 0
+          fi
+
+          written=$(jq '.written | length' i18n-summary.json)
+          echo "written=$written" >> "$GITHUB_OUTPUT"
+          jq '{written: (.written | length), skipped: (.skipped | length), charactersSent}' i18n-summary.json
+
+          # Exit 2 means some pages were skipped; the pages that were written are still useful.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+            echo "::error::i18n:translate exited $code"
+            exit "$code"
+          fi
+
+      - name: Build the draft PR body
+        if: steps.draft.outputs.written != '0'
+        run: |
+          {
+            echo "## Machine-translation draft"
+            echo
+            echo "Tool: DeepL API (\`npm run i18n:translate\`), used to produce the FIRST DRAFT of the pages below."
+            echo "Scope: translated prose only. Code blocks, inline code, URLs, paths, API field names and"
+            echo "component names were masked before sending and restored afterwards; the script refuses to"
+            echo "write a page whose structure does not match the English source."
+            echo
+            echo "**Every line must be read and corrected by a human translator who understands the"
+            echo "payments domain before this is merged** (translationguidelines.md §10)."
+            echo
+            echo "Each page is stamped with the \`i18n_source_sha\` of the English it was drafted from."
+            echo
+            echo "### Pages"
+            jq -r '.written[] | "- `" + .target + "`"' i18n-summary.json
+            if [ "$(jq '.skipped | length' i18n-summary.json)" != "0" ]; then
+              echo
+              echo "### Skipped"
+              jq -r '.skipped[] | "- `" + .target + "`: " + .reason' i18n-summary.json
+            fi
+          } > i18n-pr-body.md
+
+      - name: Publish the draft branch and, when possible, the pull request
+        if: steps.draft.outputs.written != '0'
+        env:
+          LOCALE: ${{ inputs.locale || 'fr' }}
+          BRANCH: i18n/auto-draft-${{ inputs.locale || 'fr' }}
+          BASE: ${{ github.ref_name }}
+          PR_TOKEN: ${{ secrets.I18N_BOT_TOKEN }}
+        run: |
+          # The default GITHUB_TOKEN may not create pull requests in this repository.
+          # Pushing a branch is allowed, so the draft is always published; a PAT turns it
+          # into a pull request without needing a repository setting change.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add docs
+          if git diff --cached --quiet; then
+            echo "No drafted page changes to publish."
+            exit 0
+          fi
+
+          git commit -m "chore(i18n): DeepL draft translations ($LOCALE)"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          compare="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...${BRANCH}?expand=1"
+          {
+            echo "### Draft branch: \`$BRANCH\`"
+            echo
+            echo "Open the pull request: $compare"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -z "$PR_TOKEN" ]; then
+            echo "No I18N_BOT_TOKEN secret: branch pushed only; open the PR from the link above." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          labels=()
+          for label in i18n machine-translation needs-review; do
+            if GH_TOKEN="$PR_TOKEN" gh label create "$label" --color ededed --force >/dev/null 2>&1; then
+              labels+=(--label "$label")
+            fi
+          done
+
+          GH_TOKEN="$PR_TOKEN" gh pr create \
+            --base "$BASE" \
+            --head "$BRANCH" \
+            --title "chore(i18n): DeepL draft translations ($LOCALE)" \
+            --body-file i18n-pr-body.md \
+            "${labels[@]}" \
+          || GH_TOKEN="$PR_TOKEN" gh pr edit "$BRANCH" --body-file i18n-pr-body.md
+
+          echo "Pull request created or updated." >> "$GITHUB_STEP_SUMMARY"
