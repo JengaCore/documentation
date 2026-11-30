@@ -34,6 +34,10 @@ on:
         description: Only pages whose English changed since this git ref (blank = whole audit)
         required: false
         default: ""
+      paths:
+        description: Comma-separated page paths to draft and nothing else (blank = normal selection)
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -73,11 +77,13 @@ jobs:
           SECTION: ${{ inputs.section }}
           MAX_CHARS: ${{ inputs.max_chars || '100000' }}
           CHANGED_FROM: ${{ inputs.changed_from }}
+          ONLY: ${{ inputs.paths }}
         run: |
           set +e
 
           ref="$CHANGED_FROM"
-          if [ -z "$ref" ] && [ "${{ github.event_name }}" = "push" ]; then
+          # An explicit page list is a one-off: do not narrow it to this push's diff.
+          if [ -z "$ONLY" ] && [ -z "$ref" ] && [ "${{ github.event_name }}" = "push" ]; then
             ref="${{ github.event.before }}"
             case "$ref" in
               0000000000000000000000000000000000000000) ref="HEAD~1" ;;
@@ -87,6 +93,7 @@ jobs:
           args=(--locale "$LOCALE" --max-chars "$MAX_CHARS" --ci --summary-out i18n-summary.json)
           if [ -n "$SECTION" ]; then args+=(--section "$SECTION"); fi
           if [ -n "$ref" ]; then args+=(--changed-from "$ref"); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
 
           node scripts/i18n-translate.mjs "${args[@]}"
           code=$?

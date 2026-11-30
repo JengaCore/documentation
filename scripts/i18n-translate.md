@@ -45,11 +45,13 @@ rule still applies: never paste it into an issue, a PR, or a log.
 | `npm run i18n:translate -- --locale pt --section community` | Same, without the prompts |
 | `npm run i18n:translate -- --locale fr --dry-run` | Lists the pages and the estimate. Sends nothing, needs no key |
 | `npm run i18n:translate -- --locale fr --changed-from origin/master` | Drafts only pages whose English source changed since that ref |
+| `npm run i18n:translate -- --locale fr --only docs/fr/getting-started/faqs.md,docs/technical/faqs.md` | Drafts exactly the named pages, even if their English did not change in the current range |
 | `npm run i18n:translate:test` | Unit tests, no network |
 | `npm run i18n:translate:corpus` | Runs the masker over every English page and fails on a leak |
 
-Flags: `--max-chars <n>` (default 100 000), `--changed-from <ref>`, `--retranslate`,
-`--formality`, `--summary-out`, `--ci` for an unattended run. `--help` lists them all.
+Flags: `--max-chars <n>` (default 100 000), `--changed-from <ref>`, `--only <paths>`,
+`--retranslate`, `--formality`, `--summary-out`, `--ci` for an unattended run. `--help` lists
+them all.
 
 `--changed-from` is what makes a push-triggered CI run economical: without it the script
 works through the whole audit backlog, so a one-paragraph English edit could spend the

@@ -1168,6 +1168,7 @@ export function selectWork({
   skiplist,
   repoRoot,
   changedSources = null,
+  only = null,
   exists = fs.existsSync,
 }) {
   const prefix = section ? `${DOCS_DIR}/${section.replace(/^\/|\/$/g, "")}/` : `${DOCS_DIR}/`;
@@ -1176,6 +1177,12 @@ export function selectWork({
     .filter((finding) => finding.locale === locale)
     .filter((finding) => statuses.includes(finding.status))
     .filter((finding) => finding.source && finding.source.startsWith(prefix))
+    .filter(
+      (finding) =>
+        !only ||
+        only.has(normalizePath(finding.source)) ||
+        only.has(normalizePath(finding.path || toLocalizedPath(finding.source, locale)))
+    )
     .filter((finding) => !changedSources || changedSources.has(finding.source))
     .filter((finding) => !matchesSkiplist(finding.source, skiplist))
     .filter((finding) => exists(path.join(repoRoot, finding.source)))
@@ -1300,7 +1307,28 @@ async function main() {
     }
   }
 
-  const work = selectWork({ audit, locale, section, statuses, skiplist, repoRoot, changedSources });
+  let only = null;
+  if (args.only) {
+    if (args.only === "true") fail("--only needs one or more comma-separated page paths");
+    only = new Set(
+      args.only
+        .split(",")
+        .map((entry) => normalizePath(entry.trim()))
+        .filter(Boolean)
+    );
+    info(`Restricting to ${only.size} explicitly named page(s).`);
+  }
+
+  const work = selectWork({
+    audit,
+    locale,
+    section,
+    statuses,
+    skiplist,
+    repoRoot,
+    changedSources,
+    only,
+  });
 
   if (work.length === 0) {
     info(`Nothing to translate for ${locale}${section ? ` in ${section}` : ""}. `);
@@ -1549,6 +1577,7 @@ function usage() {
     "  --locale <fr|pt|es>   Target locale (prompted when omitted)",
     "  --section <name>      Limit to docs/<name>/ (prompted when omitted); blank means all",
     "  --changed-from <ref>  Only draft pages whose English source changed since <ref>",
+    "  --only <paths>        Comma-separated source or translated paths to consider, nothing else",
     "  --dry-run             Show what would be translated; send nothing, write nothing",
     "  --max-chars <n>       Stop before exceeding this many characters (default 100000)",
     "  --retranslate         Also replace `unstamped` pages, discarding the existing text",

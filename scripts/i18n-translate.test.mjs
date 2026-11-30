@@ -668,6 +668,32 @@ test("selectWork keeps only the sources changed in the given range", () => {
   ]);
 });
 
+test("selectWork accepts an explicit source or translated path list", () => {
+  const audit = {
+    findings: [
+      { status: "stale", locale: "fr", path: "docs/fr/getting-started/faqs.md", source: "docs/getting-started/faqs.md" },
+      { status: "missing", locale: "fr", path: "docs/fr/product/a.md", source: "docs/product/a.md" },
+      { status: "missing", locale: "fr", path: "docs/fr/product/b.md", source: "docs/product/b.md" },
+    ],
+  };
+
+  const work = selectWork({
+    audit,
+    locale: "fr",
+    section: null,
+    statuses: ["missing", "stale"],
+    skiplist: [],
+    repoRoot: "/repo",
+    only: new Set(["docs/getting-started/faqs.md", "docs/fr/product/b.md"]),
+    exists: () => true,
+  });
+
+  assert.deepEqual(work.map((w) => w.target), [
+    "docs/fr/getting-started/faqs.md",
+    "docs/fr/product/b.md",
+  ]);
+});
+
 test("selectWork honours the skiplist and the section filter", () => {
   const audit = {
     findings: [
