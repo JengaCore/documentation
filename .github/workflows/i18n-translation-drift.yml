@@ -7,6 +7,8 @@ on:
       - "docs/.vuepress/config.js"
       - "scripts/i18n-drift-check.mjs"
       - "scripts/i18n-drift-check.test.mjs"
+      - "scripts/i18n-translate.mjs"
+      - "scripts/i18n-translate.test.mjs"
   push:
     branches:
       - master
@@ -14,6 +16,7 @@ on:
       - "docs/**/*.md"
       - "docs/.vuepress/config.js"
       - "scripts/i18n-drift-check.mjs"
+      - "scripts/i18n-translate.mjs"
 
 permissions:
   contents: read
@@ -31,7 +34,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run the drift check tests
-        run: node --test scripts/i18n-drift-check.test.mjs
+        run: node --test scripts/i18n-drift-check.test.mjs scripts/i18n-translate.test.mjs
 
       - name: Generate i18n drift report
         run: |
@@ -87,6 +90,26 @@ jobs:
           path: |
             i18n-report.json
             i18n-report.md
+
+  stamp-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Check that changed translations carry a fresh stamp
+        run: |
+          node scripts/i18n-drift-check.mjs \
+            --stamp --changed \
+            --base "${{ github.event.pull_request.base.sha }}"
+          if ! git diff --exit-code -- 'docs/**/*.md'; then
+            echo "::error::A translation changed without refreshing i18n_source_sha. Run 'npm run i18n:stamp -- --changed' and commit the stamp."
+            exit 1
+          fi
 
   create-issue-on-master:
     if: github.event_name == 'push'
