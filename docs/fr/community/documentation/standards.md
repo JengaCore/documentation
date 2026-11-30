@@ -1,7 +1,6 @@
 ---
-i18n_source_sha: 5ca3f0ad33625eff6a96454d164f0575f0d2dc38
+i18n_source_sha: 330cd84c532a6efa240578061b7929c8c512cfac
 ---
-
 # Documentation
 
 ### Vue d’ensemble
@@ -21,6 +20,12 @@ Mojaloop a défini plusieurs standards afin de garantir que la documentation à 
 ### Guide de style de la documentation
 
 Toute nouvelle documentation devrait être conforme à la documentation et aux styles discutés [ici](style-guide.md).
+
+### Langue de la documentation
+
+Toute nouvelle documentation doit être rédigée en anglais, puis pourra être traduite dans d'autres langues ; elle est d'ailleurs déjà disponible en français. La traduction de cette documentation en espagnol et en portugais est en cours.
+
+L'équipe de localisation a élaboré des directives à l'intention des traducteurs, qui s'appliquent à toutes les paires de langues. Ces [directives de traduction sont disponibles ici](translationguidelines.md).
 
 ### Guide de style du code
 
